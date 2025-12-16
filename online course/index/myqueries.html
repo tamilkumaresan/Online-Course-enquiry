@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Queries</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding:20px; }
+    h2 { color:#007BFF; }
+    table { border-collapse: collapse; width:100%; margin-top:15px; }
+    th, td { border: 1px solid #ddd; padding:8px; }
+    th { background:#007BFF; color:white; }
+    tr:nth-child(even){background:#f9f9f9;}
+  </style>
+</head>
+<body>
+  <h2>My Submitted Queries</h2>
+  <table id="myQueryTable">
+    <thead>
+      <tr>
+        <th>Message / Query</th>
+        <th>Qualification</th>
+        <th>Courses Interested</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    let loggedUser = localStorage.getItem("loggedInUser");
+    if(!loggedUser){
+      alert("⚠️ Please login first!");
+      window.location.href = "../Student/Student.html";
+    }
+
+    function loadMyQueries(){
+      let enquiries = JSON.parse(localStorage.getItem("enquiries")) || [];
+      let tbody = document.querySelector("#myQueryTable tbody");
+      tbody.innerHTML = "";
+
+      let myEnquiries = enquiries.filter(e => e.username === loggedUser);
+
+      if(myEnquiries.length === 0){
+        tbody.innerHTML = "<tr><td colspan='4'>No queries submitted yet.</td></tr>";
+        return;
+      }
+
+      myEnquiries.forEach(enq => {
+        let row = `<tr>
+          <td>${enq.message || ""}</td>
+          <td>${enq.qualification || ""}</td>
+          <td>${Array.isArray(enq.course_interested) ? enq.course_interested.join(", ") : (enq.course_interested || "")}</td>
+          <td>${enq.status}</td>
+        </tr>`;
+        tbody.innerHTML += row;
+      });
+    }
+
+    loadMyQueries();
+  </script>
+</body>
+</html>
